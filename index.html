@@ -116,6 +116,18 @@ p{color:#33415A}
 .mock-cap{margin-top:9px;font-family:var(--mono);font-size:.68rem;color:var(--mut);
   display:flex;align-items:center;gap:.4rem}
 .mock-cap::before{content:"";width:18px;height:1px;background:var(--blue);flex:none}
+.hero-shot{margin:0}
+.hero-shot img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:18px;
+  border:1px solid var(--line);box-shadow:0 26px 60px -32px rgba(11,18,32,.5)}
+.hero-shot figcaption{margin-top:10px;display:flex;align-items:center;gap:9px;
+  font-family:var(--mono);font-size:.68rem;color:var(--mut)}
+.hero-shot figcaption::before{content:"";width:18px;height:1px;background:var(--blue);flex:none}
+@media(min-width:900px){.hero-shot img{aspect-ratio:16/13}}
+.ct-photo{margin:0}
+.ct-photo img{width:100%;height:auto;aspect-ratio:16/11;object-fit:cover;border-radius:14px;
+  border:1px solid var(--line)}
+@media(min-width:760px){.ct-media{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}}
+.ct-photo figcaption{margin-top:7px;font-family:var(--mono);font-size:.66rem;color:var(--mut)}
 
 /* spec strip */
 .spec{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);
@@ -303,20 +315,11 @@ p{color:#33415A}
         </div>
 
         <div>
-          <div class="mock" aria-hidden="true">
-            <div class="mock-top">
-              <span class="lg"><i></i>head unit</span>
-              <span>09:41</span>
-            </div>
-            <div class="apps">
-              <div class="app"><i></i><s>Навигация</s></div>
-              <div class="app"><i></i><s>Музыка</s></div>
-              <div class="app"><i></i><s>Звонки</s></div>
-              <div class="app"><i></i><s>Карты</s></div>
-            </div>
-            <div class="mock-bot"><b>carplay.kz</b><span>Каргалинская 31а</span></div>
-          </div>
-          <p class="mock-cap">Так выглядит работа на штатном экране, а не на держателе</p>
+          <figure class="hero-shot">
+            <img src="img/hero.jpg" width="1152" height="936" fetchpriority="high" decoding="async"
+                 alt="Штатный экран автомобиля с навигацией и русским меню в торпедо">
+            <figcaption>Штатный экран, а не телефон на держателе</figcaption>
+          </figure>
         </div>
       </div>
 
@@ -491,7 +494,14 @@ p{color:#33415A}
           <span class="sub">И что именно не устраивает: карты, звук, язык меню или электроника.</span>
         </div>
         <div class="wide reveal">
-          <div id="map"></div>
+          <div class="ct-media">
+            <div id="map"></div>
+            <figure class="ct-photo">
+              <img src="img/bay.jpg" width="1152" height="864" loading="lazy" decoding="async"
+                   alt="Бокс установочного центра: ворота, верстаки и инструмент">
+              <figcaption>Наш бокс на Каргалинской, 31а</figcaption>
+            </figure>
+          </div>
           <p class="mapnote">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5B6779" stroke-width="2"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
             Вход с улицы, первый этаж
