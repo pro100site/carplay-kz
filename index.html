@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carplay.kz — навигация, CarPlay и русификация магнитолы в Алматы</title>
+<meta name="description" content="Установочный центр Carplay.kz на Каргалинской, 31а в Алматы: навигация и CarPlay на штатный экран, русификация магнитолы, восстановление штатного звука, автосигнализации и регистраторы. Рейтинг 5,0 в 2ГИС, 52 оценки.">
+<meta name="theme-color" content="#0C1014">
+<link rel="canonical" href="https://pro100site.github.io/carplay-kz/">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Carplay.kz — навигация, CarPlay и русификация магнитолы в Алматы">
+<meta property="og:description" content="Навигация и CarPlay на штатный экран, русификация магнитолы, штатный звук. Каргалинская 31а, 5,0 в 2ГИС.">
+<meta property="og:url" content="https://pro100site.github.io/carplay-kz/">
+<meta property="og:image" content="https://pro100site.github.io/carplay-kz/img/og.jpg">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --bg:#0C1014; --bg2:#11171D; --card:#131A21; --ink:#E9F0F3; --mut:#8FA0A8;
+  --line:#232E36; --lime:#C8F53F; --lime-d:#0C1014; --amber:#FFB545;
+  --disp:"Unbounded",system-ui,sans-serif; --body:"Golos Text",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 18px}
+
+/* header */
+.hd{position:sticky;top:0;z-index:50;background:rgba(12,16,20,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line)}
+.hd-in{display:flex;align-items:center;gap:10px;min-height:58px}
+.brand{display:flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0}
+.brand-mark{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;
+  background:var(--lime);color:#0C1014;font-family:var(--disp);font-weight:600;font-size:.86rem;
+  letter-spacing:-.04em}
+.brand-tx{min-width:0}
+.brand-tx b{display:block;font-family:var(--disp);font-weight:600;font-size:.96rem;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-tx i{display:none;font-style:normal;font-family:var(--mono);font-size:.6rem;color:var(--mut);
+  letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.hd-tel{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;
+  border-radius:999px;border:1px solid var(--line);background:var(--bg2);font-family:var(--mono);
+  font-size:.74rem;letter-spacing:.02em;white-space:nowrap}
+.hd-tel i{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(200,245,63,.14)}
+.hd-tel svg{display:none;width:17px;height:17px}
+@media(max-width:560px){.hd-tel .num{display:none}.hd-tel svg{display:block}.hd-tel{padding:0 13px;min-height:40px}}
+@media(min-width:620px){.brand-tx i{display:block}.hd-tel{font-size:.82rem;padding:0 16px}}
+
+/* hero */
+.hero{padding:26px 0 34px}
+.hero-grid{display:grid;gap:22px}
+.kick{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.68rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--lime);margin-bottom:12px}
+.kick::before{content:"";width:18px;height:1px;background:var(--lime)}
+h1{font-family:var(--disp);font-weight:600;font-size:clamp(1.75rem,7.6vw,4rem);line-height:1.06;
+  letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--lime)}
+.lead{margin-top:14px;color:var(--mut);font-size:.98rem;max-width:54ch}
+.lead b{color:var(--ink);font-weight:600}
+.rating{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:16px;font-size:.82rem;color:var(--mut)}
+.rating b{font-family:var(--disp);font-weight:600;font-size:1.25rem;color:var(--ink)}
+.rating .st{color:var(--lime);letter-spacing:.08em;font-size:.86rem}
+.rating .sep{width:1px;height:12px;background:var(--line)}
+.cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 16px;border-radius:14px;
+  font-weight:600;font-size:.95rem;text-align:center;border:1px solid transparent;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn-main{background:var(--lime);color:var(--lime-d)}
+.btn-ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.note{margin-top:12px;font-family:var(--mono);font-size:.68rem;color:var(--mut);letter-spacing:.02em}
+.hero-shot{margin:0}
+.hero-shot img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:20px;
+  border:1px solid var(--line)}
+.hero-shot figcaption{margin-top:10px;display:flex;align-items:center;gap:9px;font-family:var(--mono);
+  font-size:.68rem;color:var(--mut)}
+.hero-shot figcaption::before{content:"";width:18px;height:1px;background:var(--lime);flex:none}
+@media(min-width:900px){
+  .hero{padding:44px 0 40px}
+  .hero-grid{grid-template-columns:1.04fr .96fr;align-items:center;gap:44px}
+  .hero-shot img{aspect-ratio:16/13}
+}
+
+/* facts strip */
+.facts{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2)}
+.facts-in{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.fact{padding:14px 12px 14px 0;border-bottom:1px solid var(--line)}
+.fact:nth-child(odd){border-right:1px solid var(--line);padding-right:14px}
+.fact:nth-child(even){padding-left:14px}
+.fact:nth-child(n+3){border-bottom:0}
+.fact dt{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.fact dd{margin-top:4px;font-weight:600;font-size:.9rem}
+@media(min-width:820px){.facts-in{grid-template-columns:repeat(4,1fr)}
+  .fact{padding:16px 16px 16px 0;border-bottom:0;border-right:1px solid var(--line)}
+  .fact:nth-child(odd){border-right:1px solid var(--line);padding-right:16px}
+  .fact:nth-child(even){padding-left:0}
+  .fact:last-child{border-right:0}}
+
+/* sections */
+.sec{padding:44px 0 0}
+.num{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--lime);margin-bottom:10px}
+h2{font-family:var(--disp);font-weight:600;font-size:clamp(1.4rem,5.4vw,2.35rem);line-height:1.12;letter-spacing:-.015em}
+.sec-hd p{margin-top:10px;color:var(--mut);font-size:.94rem;max-width:62ch}
+
+/* before / after */
+.ba{display:grid;gap:12px;margin-top:22px}
+.ba-card{border:1px solid var(--line);border-radius:18px;padding:18px 16px;background:var(--card)}
+.ba-card h3{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+  display:flex;align-items:center;gap:8px;color:var(--mut);margin-bottom:12px}
+.ba-card h3 em{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;
+  border:1px solid var(--line);font-size:.8rem}
+.ba-card.after{border-color:rgba(200,245,63,.4);background:linear-gradient(180deg,rgba(200,245,63,.07),transparent 60%)}
+.ba-card.after h3{color:var(--lime)}
+.ba-card.after h3 em{border-color:var(--lime);color:var(--lime)}
+.ba-card ul{list-style:none;display:grid;gap:9px}
+.ba-card li{position:relative;padding-left:16px;font-size:.9rem;color:var(--mut)}
+.ba-card li::before{content:"";position:absolute;left:0;top:.58em;width:6px;height:6px;border-radius:50%;background:var(--line)}
+.ba-card.after li{color:var(--ink)}
+.ba-card.after li::before{background:var(--lime)}
+@media(min-width:820px){.ba{grid-template-columns:1fr 1fr;gap:16px}.ba-card{padding:24px 22px}}
+
+/* services list */
+.svc{margin-top:20px;border-top:1px solid var(--line)}
+.svc-row{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.svc-row .n{font-family:var(--mono);font-size:.72rem;color:var(--lime);padding-top:3px}
+.svc-row h3{font-size:1.02rem;font-weight:600;line-height:1.3}
+.svc-row p{margin-top:4px;color:var(--mut);font-size:.86rem;max-width:64ch}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.gal figure{margin:0;min-width:0}
+.gal img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
+.gal figcaption{margin-top:6px;font-family:var(--mono);font-size:.62rem;color:var(--mut);line-height:1.35}
+@media(min-width:820px){.gal{grid-template-columns:repeat(4,1fr);gap:14px}.gal figcaption{font-size:.66rem}}
+
+/* process */
+.flow{list-style:none;display:grid;gap:10px;margin-top:20px;counter-reset:st}
+.flow li{display:grid;grid-template-columns:38px 1fr;gap:12px;padding:14px;border:1px solid var(--line);
+  border-radius:16px;background:var(--card);min-width:0}
+.flow .st{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(200,245,63,.12);
+  color:var(--lime);font-family:var(--mono);font-size:.76rem;flex:none}
+.flow h3{font-size:.98rem;font-weight:600}
+.flow p{margin-top:3px;color:var(--mut);font-size:.85rem;min-width:0;overflow-wrap:anywhere}
+@media(min-width:820px){.flow{grid-template-columns:repeat(4,1fr)}.flow li{grid-template-columns:1fr;gap:10px}}
+
+/* reviews */
+.rev{display:grid;gap:12px;margin-top:20px}
+.rev-card{border:1px solid var(--line);border-radius:18px;padding:18px 16px;background:var(--card);margin:0}
+.rev-card q{display:block;font-size:.94rem;line-height:1.5}
+.rev-card q::before{content:"«"}.rev-card q::after{content:"»"}
+.rev-card footer{margin-top:10px;font-family:var(--mono);font-size:.64rem;color:var(--mut);letter-spacing:.04em}
+.rev-all{display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-family:var(--mono);font-size:.72rem;color:var(--lime)}
+@media(min-width:820px){.rev{grid-template-columns:repeat(3,1fr)}}
+
+/* contacts */
+.ct{display:grid;gap:10px;margin-top:20px}
+.ct-card{border:1px solid var(--line);border-radius:18px;padding:16px 16px 15px;background:var(--card);min-width:0}
+.ct-card .lb{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.ct-card .vl{display:block;font-weight:600;font-size:1.02rem;line-height:1.3;overflow-wrap:anywhere}
+.ct-card .sub{display:block;margin-top:4px;color:var(--mut);font-size:.82rem}
+.ct-card a.vl{color:var(--lime)}
+.mapbox{margin-top:14px}
+#map{height:300px;border-radius:18px;border:1px solid var(--line);overflow:hidden;background:#0F161C}
+.mapnote{display:flex;align-items:center;gap:8px;margin-top:10px;font-family:var(--mono);font-size:.66rem;color:var(--mut)}
+.mapnote svg{width:14px;height:14px;flex:none}
+.mapcta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media(min-width:820px){.ct{grid-template-columns:repeat(3,1fr)}.mapbox{margin-top:16px}}
+
+/* band */
+.band{margin-top:12px;border-radius:22px;padding:28px 20px;background:linear-gradient(135deg,#151D24,#0E1419);
+  border:1px solid var(--line);position:relative;overflow:hidden}
+.band::after{content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(200,245,63,.28),transparent 70%)}
+.band h2{position:relative;max-width:18ch}
+.band p{position:relative;margin-top:10px;color:var(--mut);max-width:56ch;font-size:.94rem}
+.band .cta{position:relative;max-width:520px}
+@media(min-width:820px){.band{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;padding:38px 34px}
+  .band .cta{align-self:center}}
+
+/* foot */
+.foot{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 96px;color:var(--mut);font-size:.82rem}
+.foot b{color:var(--ink)}
+.foot .row{display:grid;gap:6px;padding-bottom:14px}
+.foot a.tel{color:var(--lime)}
+.made{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:.64rem;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--mut);border-bottom:1px solid rgba(143,160,168,.4);padding-bottom:2px}
+.made:hover{color:var(--lime);border-color:var(--lime)}
+@media(min-width:560px){.foot{padding-bottom:34px}}
+
+/* sticky bar */
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(12,16,20,.94);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);transform:translateY(110%);transition:transform .25s ease}
+.sticky.show{transform:none}
+.sticky .btn{min-height:46px;font-size:.9rem}
+@media(min-width:760px){.sticky{display:none}}
+
+/* reveal */
+.reveal{opacity:1;transform:none}
+.reveal,.js .reveal{opacity:1;transform:none}
+/* без скрытия до скролла: контент виден сразу, IO остаётся только как хук */
+@media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}
+</style>
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+
+<header class="hd">
+  <div class="wrap hd-in">
+    <a class="brand" href="#top" aria-label="Carplay.kz — наверх">
+      <span class="brand-mark">CP</span>
+      <span class="brand-tx"><b>Carplay.kz</b><i>установочный центр · Алматы</i></span>
+    </a>
+    <a class="hd-tel" href="tel:+77011649994" aria-label="Позвонить: +7 701 164 99 94"><i></i><span class="num">+7 701 164 99 94</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/></svg></a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-tx">
+      <p class="kick">Каргалинская 31а · Аксай-3Б · 1 этаж</p>
+      <h1>Штатный экран:<br>навигация, звук<br>и <em>русское меню</em></h1>
+      <p class="lead"><b>Carplay.kz</b> — установочный центр по мультимедиа и автозвуку в Алматы.
+        Ставим навигацию и CarPlay на заводской экран, русифицируем магнитолу, возвращаем
+        штатный звук и разбираемся с электроникой авто.</p>
+      <div class="rating">
+        <span class="st">★★★★★</span><b>5,0</b>
+        <span class="sep"></span><span>52 оценки</span>
+        <span class="sep"></span><span>9 отзывов в 2ГИС</span>
+      </div>
+      <div class="cta">
+        <a class="btn btn-main" href="https://wa.me/77011649994" target="_blank" rel="noopener">Написать в WhatsApp</a>
+        <a class="btn btn-ghost" href="tel:+77011649994">Позвонить</a>
+      </div>
+      <p class="note">Пн–Сб 09:00–20:00 · цену называем до работ, после диагностики</p>
+    </div>
+    <figure class="hero-shot">
+      <img src="img/hero.jpg" width="1152" height="864" fetchpriority="high" decoding="async"
+           alt="Штатный экран автомобиля с навигационной картой в торпедо">
+      <figcaption>Штатный экран, а не телефон на держателе</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="facts" aria-label="Коротко о центре">
+  <div class="wrap facts-in">
+    <dl class="fact"><dt>Рейтинг 2ГИС</dt><dd>5,0 из 5</dd></dl>
+    <dl class="fact"><dt>Оценок</dt><dd>52</dd></dl>
+    <dl class="fact"><dt>График</dt><dd>Пн–Сб, 09–20</dd></dl>
+    <dl class="fact"><dt>Адрес</dt><dd>Каргалинская 31а</dd></dl>
+  </div>
+</section>
+
+<section class="sec" id="diff">
+  <div class="wrap">
+    <div class="sec-hd reveal">
+      <p class="num">01 / что меняется</p>
+      <h2>Что меняется в машине</h2>
+    </div>
+    <div class="ba">
+      <div class="ba-card reveal">
+        <h3><em>—</em> как обычно</h3>
+        <ul>
+          <li>Карты на телефоне, телефон на держателе или в руке</li>
+          <li>Музыка по кабелю или через FM-трансмиттер</li>
+          <li>Меню магнитолы на английском, часть пунктов непонятна</li>
+          <li>Штатный экран стоит, но используется на треть</li>
+        </ul>
+      </div>
+      <div class="ba-card after reveal">
+        <h3><em>+</em> после работы</h3>
+        <ul>
+          <li>Маршрут, пробки и камеры — на большом экране</li>
+          <li>CarPlay и привычные приложения без держателя</li>
+          <li>Русское меню и понятные подписи</li>
+          <li>Штатный звук играет как задумано, а не «как получится»</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="services">
+  <div class="wrap">
+    <div class="sec-hd reveal">
+      <p class="num">02 / услуги</p>
+      <h2>Чем занимаемся</h2>
+      <p>Пять направлений из карточки 2ГИС. Прайса в справочнике нет — цену называем после осмотра, до начала работ.</p>
+    </div>
+    <div class="svc reveal">
+      <div class="svc-row"><span class="n">01</span><div><h3>Навигация и CarPlay на штатный экран</h3>
+        <p>Яндекс.Навигатор, 2ГИС и CarPlay на заводском мониторе — без замены панели и посторонних экранов.</p></div></div>
+      <div class="svc-row"><span class="n">02</span><div><h3>Русификация магнитолы</h3>
+        <p>Меню, подписи и приложения на русском. Штатный экран перестаёт быть набором непонятных иконок.</p></div></div>
+      <div class="svc-row"><span class="n">03</span><div><h3>Восстановление штатного звука</h3>
+        <p>Пропал звук или умер усилитель — ищем причину и ремонтируем, а не меняем всё подряд.</p></div></div>
+      <div class="svc-row"><span class="n">04</span><div><h3>Автосигнализации и регистраторы</h3>
+        <p>Подбор и установка охранных систем, видеорегистраторов и камер — без висящих проводов.</p></div></div>
+      <div class="svc-row"><span class="n">05</span><div><h3>Электроника автомобиля</h3>
+        <p>Ремонт электронных блоков, подушек безопасности, помощь с электрикой и диагностика.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="works">
+  <div class="wrap">
+    <div class="sec-hd reveal">
+      <p class="num">03 / как это выглядит</p>
+      <h2>Экран, звук и разборка — без «колхоза»</h2>
+    </div>
+    <div class="gal">
+      <figure class="reveal">
+        <img src="img/screen.jpg" width="1152" height="864" decoding="async"
+             alt="Экран мультимедиа с картой и иконками приложений после установки">
+        <figcaption>Экран: карта, приложения, русский интерфейс</figcaption>
+      </figure>
+      <figure class="reveal">
+        <img src="img/bench.jpg" width="1152" height="864" decoding="async"
+             alt="Снятая штатная магнитола со жгутом проводов на верстаке">
+        <figcaption>Магнитола на верстаке: жгут и разъёмы</figcaption>
+      </figure>
+      <figure class="reveal">
+        <img src="img/amp.jpg" width="1152" height="864" decoding="async"
+             alt="Усилитель и динамик штатной аудиосистемы на верстаке">
+        <figcaption>Усилитель и динамик: штатный звук</figcaption>
+      </figure>
+      <figure class="reveal">
+        <img src="img/hero.jpg" width="1152" height="864" decoding="async"
+             alt="Штатный экран на месте в торпедо автомобиля">
+        <figcaption>Экран на месте — без посторонних панелей</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="sec-hd reveal">
+      <p class="num">04 / порядок работы</p>
+      <h2>От звонка до проверки</h2>
+    </div>
+    <ol class="flow reveal">
+      <li><span class="st">01</span><div><h3>Заявка</h3>
+        <p>Звонок или WhatsApp: марка, модель, год и что не устраивает в машине.</p></div></li>
+      <li><span class="st">02</span><div><h3>Диагностика</h3>
+        <p>Смотрим, что стоит сейчас и что реально сделать на этой системе.</p></div></li>
+      <li><span class="st">03</span><div><h3>Цена и срок</h3>
+        <p>Называем стоимость до начала работ — без «потом посчитаем».</p></div></li>
+      <li><span class="st">04</span><div><h3>Работа и проверка</h3>
+        <p>Ставим, проверяем на месте и показываем результат в машине.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" id="reviews">
+  <div class="wrap">
+    <div class="sec-hd reveal">
+      <p class="num">05 / отзывы</p>
+      <h2>Что пишут на 2ГИС</h2>
+      <p>Три отзыва из девяти — по смыслу, без имён. Рейтинг 5,0 и 52 оценки — из карточки 2ГИС.</p>
+    </div>
+    <div class="rev">
+      <figure class="rev-card reveal">
+        <q>Устанавливал навигацию на свой Prado 150 — всё устраивает, сделали быстро.</q>
+        <footer>гость Carplay.kz · отзыв из 2ГИС</footer>
+      </figure>
+      <figure class="rev-card reveal">
+        <q>Русифицировали магнитолу и поставили регистратор. Спасибо, всё показали и объяснили.</q>
+        <footer>гость Carplay.kz · отзыв из 2ГИС</footer>
+      </figure>
+      <figure class="rev-card reveal">
+        <q>Пропал звук на Lexus IS — оживили усилитель за полдня, вечером забрал машину.</q>
+        <footer>гость Carplay.kz · отзыв из 2ГИС</footer>
+      </figure>
+    </div>
+    <a class="rev-all" href="https://2gis.kz/almaty/firm/70000001066688512/tab/reviews" target="_blank" rel="noopener">все отзывы в 2ГИС →</a>
+  </div>
+</section>
+
+<section class="sec" id="contacts">
+  <div class="wrap">
+    <div class="sec-hd reveal">
+      <p class="num">06 / адрес и связь</p>
+      <h2>Каргалинская 31а, 1 этаж</h2>
+    </div>
+    <div class="ct">
+      <div class="ct-card reveal">
+        <span class="lb">телефон</span>
+        <a class="vl" href="tel:+77011649994">+7 701 164 99 94</a>
+        <span class="sub">Звонок или WhatsApp — с 09:00 до 20:00</span>
+      </div>
+      <div class="ct-card reveal">
+        <span class="lb">адрес</span>
+        <span class="vl">улица Каргалинская, 31а</span>
+        <span class="sub">м-н Аксай-3Б, Ауэзовский район, Алматы · 1 этаж</span>
+      </div>
+      <div class="ct-card reveal">
+        <span class="lb">график</span>
+        <span class="vl">Пн–Сб 09:00–20:00</span>
+        <span class="sub">Воскресенье — выходной</span>
+      </div>
+    </div>
+    <div class="mapbox reveal">
+      <div id="map" role="img" aria-label="Карта: Carplay.kz, улица Каргалинская 31а, Алматы"></div>
+      <p class="mapnote"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FA0A8" stroke-width="2"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        Вход с улицы, первый этаж</p>
+      <div class="mapcta">
+        <a class="btn btn-main" href="https://wa.me/77011649994" target="_blank" rel="noopener">Написать в WhatsApp</a>
+        <a class="btn btn-ghost" href="https://2gis.kz/almaty/firm/70000001066688512" target="_blank" rel="noopener">Открыть в 2ГИС</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="band reveal">
+      <div>
+        <h2>Экран есть — толку мало?</h2>
+        <p>Позвоните и опишите машину в двух словах. Скажем, что можно сделать с вашей системой и сколько это стоит — до начала работ.</p>
+      </div>
+      <div class="cta">
+        <a class="btn btn-main" href="tel:+77011649994">Позвонить</a>
+        <a class="btn btn-ghost" href="https://wa.me/77011649994" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="row">
+      <p><b>Carplay.kz</b> — установочный центр мультимедиа и автозвука. Улица Каргалинская, 31а, Алматы.</p>
+      <p><a class="tel" href="tel:+77011649994">+7 701 164 99 94</a></p>
+      <p>Данные сверены с карточкой 2ГИС 17.12.2026. Цены — по запросу, после осмотра.</p>
+    </div>
+    <a class="made" href="https://fntai.org" target="_blank" rel="noopener">Сайт сделан бесплатно · FNT AI</a>
+  </div>
+</footer>
+
+<div class="sticky" id="sticky">
+  <a class="btn btn-ghost" href="tel:+77011649994">Позвонить</a>
+  <a class="btn btn-main" href="https://wa.me/77011649994" target="_blank" rel="noopener">WhatsApp</a>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+  var btn=document.getElementById('sticky');
+  function onScroll(){ if (btn) btn.classList.toggle('show', window.scrollY > window.innerHeight*0.7); }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  var els=document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{rootMargin:'0px 0px -10% 0px'});
+    els.forEach(function(el){ io.observe(el); });
+    setTimeout(function(){ els.forEach(function(el){ el.classList.add('in'); }); }, 1600);
+  } else { els.forEach(function(el){ el.classList.add('in'); }); }
+
+  try{
+    var map=L.map('map',{scrollWheelZoom:false}).setView([43.233427,76.819281],16);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'© OpenStreetMap'}).addTo(map);
+    L.marker([43.233427,76.819281]).addTo(map).bindPopup('<b>Carplay.kz</b><br>Каргалинская 31а');
+    setTimeout(function(){ map.invalidateSize(); }, 400);
+    window.addEventListener('load', function(){ setTimeout(function(){ map.invalidateSize(); }, 300); });
+  }catch(e){}
+})();
+</script>
+<style>
+.lng-wrap{display:flex;justify-content:center;flex:1 1 auto;min-width:0;padding:0 8px}
+.lng{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px;
+  background:rgba(10,14,20,.55);border-radius:999px;backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.lng button{display:flex;align-items:center;gap:5px;border:0;cursor:pointer;padding:4px 8px;
+  border-radius:999px;background:transparent;color:#fff;font:600 11px/1 system-ui,sans-serif;
+  letter-spacing:.04em;opacity:.75;transition:background .15s,opacity .15s}
+.lng button.on{background:#fff;color:#0B1220;opacity:1}
+.lng svg{width:16px;height:11px;border-radius:2px;display:block}
+@media(max-width:520px){.lng button{padding:3px 6px;font-size:10px}.lng b{display:none}.lng-wrap{padding:0 4px}}
+</style>
+<script>
+(function(){
+  var DICT = {"Carplay.kz — навигация, CarPlay и русификация магнитолы в Алматы": "Carplay.kz — Алматыда навигация, CarPlay және магнитоланы орыс тіліне аудару", "установочный центр · Алматы": "орнату орталығы · Алматы", "Каргалинская 31а · Аксай-3Б · 1 этаж": "Қарғалы 31а · Ақсай-3Б · 1 қабат", "Штатный экран:": "Зауыттық экран:", "навигация, звук": "навигация, дыбыс", "и": "және", "русское меню": "орыс тіліндегі мәзір", "— установочный центр по мультимедиа и автозвуку в Алматы.\n        Ставим навигацию и CarPlay на заводской экран, русифицируем магнитолу, возвращаем\n        штатный звук и разбираемся с электроникой авто.": "— Алматыдағы мультимедиа және автодыбыс бойынша орнату орталығы.\n        Зауыттық экранға навигация мен CarPlay орнатамыз, магнитоланы орыс тіліне аударамыз,\n        штаттық дыбысты қалпына келтіреміз және көлік электроникасымен айналысамыз.", "52 оценки": "52 баға", "9 отзывов в 2ГИС": "2ГИС-те 9 пікір", "Написать в WhatsApp": "WhatsApp-қа жазу", "Позвонить": "Қоңырау шалу", "Пн–Сб 09:00–20:00 · цену называем до работ, после диагностики": "Дс–Сн 09:00–20:00 · бағаны жұмыстан бұрын, диагностикадан кейін айтамыз", "Штатный экран, а не телефон на держателе": "Штаттық экран, ұстағыштағы телефон емес", "Рейтинг 2ГИС": "2ГИС рейтингі", "5,0 из 5": "5,0 / 5", "Оценок": "Бағалар", "График": "Кесте", "Пн–Сб, 09–20": "Дс–Сн, 09–20", "Адрес": "Мекенжай", "Каргалинская 31а": "Қарғалы 31а", "01 / что меняется": "01 / не өзгереді", "Что меняется в машине": "Көлікте не өзгереді", "как обычно": "әдеттегідей", "Карты на телефоне, телефон на держателе или в руке": "Карталар телефонда, телефон ұстағышта немесе қолда", "Музыка по кабелю или через FM-трансмиттер": "Музыка кабельмен немесе FM-трансмиттер арқылы", "Меню магнитолы на английском, часть пунктов непонятна": "Магнитола мәзірі ағылшынша, кейбір тармақтар түсініксіз", "Штатный экран стоит, но используется на треть": "Штаттық экран бар, бірақ үштен бірі ғана пайдаланылады", "после работы": "жұмыстан кейін", "Маршрут, пробки и камеры — на большом экране": "Маршрут, кептеліс және камералар — үлкен экранда", "CarPlay и привычные приложения без держателя": "CarPlay және әдеттегі қосымшалар ұстағышсыз", "Русское меню и понятные подписи": "Орыс тіліндегі мәзір және түсінікті жазулар", "Штатный звук играет как задумано, а не «как получится»": "Штаттық дыбыс «қалай шықса, солай» емес, өз деңгейінде ойнайды", "02 / услуги": "02 / қызметтер", "Чем занимаемся": "Не істейміз", "Пять направлений из карточки 2ГИС. Прайса в справочнике нет — цену называем после осмотра, до начала работ.": "2ГИС карточкасындағы бес бағыт. Анықтамалықта баға тізімі жоқ — бағаны қараудан кейін, жұмыс басталғанға дейін айтамыз.", "Навигация и CarPlay на штатный экран": "Штаттық экранға навигация және CarPlay", "Яндекс.Навигатор, 2ГИС и CarPlay на заводском мониторе — без замены панели и посторонних экранов.": "Яндекс.Навигатор, 2ГИС және CarPlay зауыттық мониторда — панельді және бөгде экрандарды ауыстырмай.", "Русификация магнитолы": "Магнитоланы орыс тіліне аудару", "Меню, подписи и приложения на русском. Штатный экран перестаёт быть набором непонятных иконок.": "Мәзір, жазулар және қосымшалар орыс тілінде. Штаттық экран түсініксіз белгішелер жиынтығы емес.", "Восстановление штатного звука": "Штаттық дыбысты қалпына келтіру", "Пропал звук или умер усилитель — ищем причину и ремонтируем, а не меняем всё подряд.": "Дыбыс жоғалды немесе күшейткіш істен шықты — себебін іздеп жөндейміз, бәрін бірдей ауыстырмаймыз.", "Автосигнализации и регистраторы": "Автосигнализациялар және бейнетіркегіштер", "Подбор и установка охранных систем, видеорегистраторов и камер — без висящих проводов.": "Күзет жүйелерін, бейнетіркегіштер мен камераларды таңдау және орнату — салбыраған сымдарсыз.", "Электроника автомобиля": "Көлік электроникасы", "Ремонт электронных блоков, подушек безопасности, помощь с электрикой и диагностика.": "Электрондық блоктарды, қауіпсіздік жастықтарын жөндеу, электр жүйесіне көмек және диагностика.", "03 / как это выглядит": "03 / бұл қалай көрінеді", "Экран, звук и разборка — без «колхоза»": "Экран, дыбыс және бөлшектеу — «колхозсыз»", "Экран: карта, приложения, русский интерфейс": "Экран: карта, қосымшалар, орыс тіліндегі интерфейс", "Магнитола на верстаке: жгут и разъёмы": "Верстактағы магнитола: сым шоғыры және ажыратқыштар", "Усилитель и динамик: штатный звук": "Күшейткіш және динамик: штаттық дыбыс", "Экран на месте — без посторонних панелей": "Экран өз орнында — бөгде панельдерсіз", "04 / порядок работы": "04 / жұмыс тәртібі", "От звонка до проверки": "Қоңыраудан тексеруге дейін", "Заявка": "Өтінім", "Звонок или WhatsApp: марка, модель, год и что не устраивает в машине.": "Қоңырау немесе WhatsApp: маркасы, моделі, жылы және көлікте не ұнамайтыны.", "Диагностика": "Диагностика", "Смотрим, что стоит сейчас и что реально сделать на этой системе.": "Қазір не тұрғанын және бұл жүйеде нені істеуге болатынын қараймыз.", "Цена и срок": "Баға және мерзім", "Называем стоимость до начала работ — без «потом посчитаем».": "Құнын жұмыс басталғанға дейін айтамыз — «кейін есептейміз» деп емес.", "Работа и проверка": "Жұмыс және тексеру", "Ставим, проверяем на месте и показываем результат в машине.": "Орнатамыз, орнында тексереміз және нәтижесін көлікте көрсетеміз.", "05 / отзывы": "05 / пікірлер", "Что пишут на 2ГИС": "2ГИС-те не жазады", "Три отзыва из девяти — по смыслу, без имён. Рейтинг 5,0 и 52 оценки — из карточки 2ГИС.": "Тоғыз пікірдің үшеуі — мағынасы бойынша, аттарсыз. 5,0 рейтинг және 52 баға — 2ГИС карточкасынан.", "Устанавливал навигацию на свой Prado 150 — всё устраивает, сделали быстро.": "Prado 150-ге навигация орнаттым — бәрі ұнады, тез жасады.", "гость Carplay.kz · отзыв из 2ГИС": "Carplay.kz қонағы · 2ГИС пікірі", "Русифицировали магнитолу и поставили регистратор. Спасибо, всё показали и объяснили.": "Магнитоланы орыс тіліне аударып, бейнетіркегіш орнатты. Рақмет, бәрін көрсетіп түсіндірді.", "Пропал звук на Lexus IS — оживили усилитель за полдня, вечером забрал машину.": "Lexus IS-те дыбыс жоғалды — күшейткішті жарты күнде қалпына келтірді, кешке көлікті алып кеттім.", "все отзывы в 2ГИС →": "2ГИС-тегі барлық пікір →", "06 / адрес и связь": "06 / мекенжай және байланыс", "Каргалинская 31а, 1 этаж": "Қарғалы 31а, 1 қабат", "телефон": "телефон", "Звонок или WhatsApp — с 09:00 до 20:00": "Қоңырау немесе WhatsApp — 09:00-ден 20:00-ге дейін", "адрес": "мекенжай", "улица Каргалинская, 31а": "Қарғалы көшесі, 31а", "м-н Аксай-3Б, Ауэзовский район, Алматы · 1 этаж": "Ақсай-3Б шағын ауд., Әуезов ауданы, Алматы · 1 қабат", "график": "кесте", "Пн–Сб 09:00–20:00": "Дс–Сн 09:00–20:00", "Воскресенье — выходной": "Жексенбі — демалыс", "Вход с улицы, первый этаж": "Кіреберіс көше жақтан, бірінші қабат", "Открыть в 2ГИС": "2ГИС-те ашу", "Экран есть — толку мало?": "Экран бар — пайдасы аз ба?", "Позвоните и опишите машину в двух словах. Скажем, что можно сделать с вашей системой и сколько это стоит — до начала работ.": "Қоңырау шалып, көлікті қысқаша сипаттаңыз. Жүйеңізбен нені істеуге болатынын және қанша тұратынын жұмыс басталғанға дейін айтамыз.", "— установочный центр мультимедиа и автозвука. Улица Каргалинская, 31а, Алматы.": "— мультимедиа және автодыбыс орнату орталығы. Қарғалы көшесі, 31а, Алматы.", "Данные сверены с карточкой 2ГИС 17.12.2026. Цены — по запросу, после осмотра.": "Деректер 17.12.2026 2ГИС карточкасымен салыстырылды. Баға — сұраныс бойынша, қараудан кейін.", "Сайт сделан бесплатно · FNT AI": "Сайт тегін жасалды · FNT AI", "Carplay.kz — наверх": "Carplay.kz — жоғарыға", "Штатный экран автомобиля с навигационной картой в торпедо": "Торпедодағы навигациялық картасы бар көліктің штаттық экраны", "Экран мультимедиа с картой и иконками приложений после установки": "Орнатылғаннан кейінгі карта мен қосымша белгішелері бар мультимедиа экраны", "Снятая штатная магнитола со жгутом проводов на верстаке": "Верстактағы сым шоғыры бар шешілген штаттық магнитола", "Усилитель и динамик штатной аудиосистемы на верстаке": "Верстактағы штаттық аудиожүйенің күшейткіші мен динамигі", "Штатный экран на месте в торпедо автомобиля": "Көлік торпедосындағы штаттық экран өз орнында", "Карта: Carplay.kz, улица Каргалинская 31а, Алматы": "Карта: Carplay.kz, Қарғалы көшесі 31а, Алматы"};
+  var DEFAULT = 'kk';
+  var KEY = 'prosite_lang';
+  var root = document.documentElement;
+  var TITLE0 = document.title;
+
+  function walk(node, cb){
+    if (node.nodeType === 3) { cb(node); return; }
+    if (node.nodeType !== 1) return;
+    if (node.tagName === 'SCRIPT' || node.tagName === 'STYLE' || node.tagName === 'TEXTAREA') return;
+    if (node.classList && node.classList.contains('lng')) return;
+    for (var i = 0; i < node.childNodes.length; i++) walk(node.childNodes[i], cb);
+  }
+  function swapAttr(el, name){
+    var v = el.getAttribute(name);
+    if (!v) return;
+    if (el.getAttribute('data-orig-' + name) === null) el.setAttribute('data-orig-' + name, v);
+    var key = v.trim();
+    if (DICT[key]) el.setAttribute(name, v.replace(key, DICT[key]));
+    else {
+      var orig = el.getAttribute('data-orig-' + name);
+      if (orig) el.setAttribute(name, orig);
+    }
+  }
+  function translate(){
+    walk(document.body, function (t) {
+      var v = t.nodeValue;
+      if (!v || !v.trim()) return;
+      if (t.__ru === undefined) t.__ru = v;
+      var key = v.trim();
+      if (DICT[key]) {
+        var pre = v.slice(0, v.indexOf(key));
+        var post = v.slice(v.indexOf(key) + key.length);
+        t.nodeValue = pre + DICT[key] + post;
+      } else {
+        t.nodeValue = t.__ru;
+      }
+    });
+    ['alt','aria-label','title','placeholder'].forEach(function (a) {
+      document.querySelectorAll('[' + a + ']').forEach(function (el) { swapAttr(el, a); });
+    });
+    document.title = DICT[document.title.trim()] || TITLE0;
+  }
+  function setLang(lang){
+    var kk = lang === 'kk';
+    if (kk) translate();
+    else walk(document.body, function (t) { if (t.__ru !== undefined) t.nodeValue = t.__ru; });
+    if (!kk) {
+      document.title = TITLE0;
+      ['alt','aria-label','title','placeholder'].forEach(function (a) {
+        document.querySelectorAll('[' + a + ']').forEach(function (el) {
+          var o = el.getAttribute('data-orig-' + a);
+          if (o) el.setAttribute(a, o);
+        });
+      });
+    }
+    root.setAttribute('lang', kk ? 'kk' : 'ru');
+    document.querySelectorAll('.lng button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-lang') === lang);
+    });
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+  }
+
+  var sw = document.createElement('div');
+  sw.className = 'lng';
+  sw.setAttribute('role', 'group');
+  sw.setAttribute('aria-label', 'Тіл / Язык');
+  sw.innerHTML = '<button type="button" data-lang="kk">' + "<svg viewBox=\"0 0 16 11\" width=\"16\" height=\"11\" aria-hidden=\"true\"><rect width=\"16\" height=\"11\" fill=\"#00AFCA\"/><circle cx=\"8\" cy=\"5.5\" r=\"2.2\" fill=\"#FEC50C\"/><circle cx=\"8\" cy=\"5.5\" r=\"1\" fill=\"#00AFCA\"/><path d=\"M2.4 5.5c1.2-1.1 2.4-1.1 3.6 0-1.2 1.1-2.4 1.1-3.6 0z\" fill=\"#FEC50C\"/><path d=\"M10 5.5c1.2-1.1 2.4-1.1 3.6 0-1.2 1.1-2.4 1.1-3.6 0z\" fill=\"#FEC50C\"/></svg>" + '<b>KZ</b></button>' +
+                 '<button type="button" data-lang="ru">' + "<svg viewBox=\"0 0 16 11\" width=\"16\" height=\"11\" aria-hidden=\"true\"><rect width=\"16\" height=\"3.67\" fill=\"#fff\"/><rect y=\"3.67\" width=\"16\" height=\"3.67\" fill=\"#0039A6\"/><rect y=\"7.34\" width=\"16\" height=\"3.66\" fill=\"#D52B1E\"/></svg>" + '<b>RU</b></button>';
+  var bar = document.createElement('div');
+  bar.className = 'lng-wrap';
+  bar.appendChild(sw);
+  var hdBox = document.querySelector('header .hd-in') || document.querySelector('header .wrap') || document.querySelector('header');
+  if (hdBox) {
+    var tel = hdBox.querySelector('a[href^="tel:"], .hd-tel, .tel');
+    if (tel && tel.parentNode === hdBox) hdBox.insertBefore(bar, tel);
+    else hdBox.appendChild(bar);
+  } else {
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+  sw.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    setLang(b.getAttribute('data-lang'));
+  });
+
+  var lang = DEFAULT;
+  try { lang = localStorage.getItem(KEY) || DEFAULT; } catch (e) {}
+  setLang(lang);
+})();
+</script>
+</body>
+</html>
